@@ -1,0 +1,83 @@
+# 🚨 Incident Tracker (MERN)
+
+A small full-stack app for logging, triaging and resolving production incidents. Built for DevOps/SRE-style teams who otherwise track outages in chat threads and lose history.
+
+## Features
+- Report incidents (title, affected service, description, severity)
+- Update status: `open → investigating → resolved` (resolution timestamp set/cleared automatically)
+- Edit and delete incidents
+- Filter by status / severity and search by title or service (debounced)
+- Live summary counts (open, investigating, resolved, critical)
+- Validation on client **and** server; consistent JSON error responses
+
+## Tech stack
+MongoDB + Mongoose · Express.js · React 18 (Vite) · Node.js · Jest + Supertest + mongodb-memory-server
+
+## Architecture
+```
+client/ (React, Vite)                 server/ (Express)
+  App.jsx  ── state, data loading        routes/       URL → controller
+  components/ presentational UI          controllers/  request handling + business rules
+  api.js   ── fetch wrapper              models/       Mongoose schema + validation + hooks
+        │  /api proxy (dev)              middleware/   id validation, central error handler
+        └────────────► REST API ───────► MongoDB
+```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/incidents?status=&severity=&q=` | List / filter / search |
+| GET | `/api/incidents/stats` | Counts grouped by status and severity |
+| GET | `/api/incidents/:id` | Fetch one |
+| POST | `/api/incidents` | Create |
+| PUT | `/api/incidents/:id` | Update |
+| DELETE | `/api/incidents/:id` | Delete |
+
+Design decisions: whitelisted fields on write (no mass-assignment), regex-escaped search, centralized error handling (400 validation / 404 / 500), compound index on `status, severity, createdAt`.
+
+## Setup
+Prerequisites: Node 18+, MongoDB running locally (or an Atlas URI).
+```bash
+# Server
+cd server
+cp .env.example .env      # edit MONGO_URI if needed
+npm install
+
+# Client
+cd ../client
+npm install
+```
+
+## Run
+```bash
+# terminal 1
+cd server && npm run dev      # http://localhost:5000
+# terminal 2
+cd client && npm run dev      # http://localhost:5173
+```
+
+## Tests
+```bash
+cd server && npm test
+```
+Covers: create + defaults, validation errors, enum validation, field whitelisting, filters/search (incl. regex-literal search), `resolvedAt` lifecycle, 404/400 id handling, delete, stats, malformed JSON, unknown route. Tests use an in-memory MongoDB (the binary downloads on first run).
+
+## Known limitations
+- No authentication / multi-user ownership
+- List capped at 200 items, no pagination
+- No real-time updates (refresh on action only)
+- No client-side automated tests (manual QA only)
+- Frontend validation mirrors, but is not generated from, the server schema
+
+## Screenshots
+_Add screenshots here: dashboard, create form with validation errors, filtered list._
+
+## AI development experience — Code0
+> ⚠️ Fill this section with what you **actually** did. Replace every placeholder; keep only entries that are true.
+
+**Overall:** _How you used Code0 (e.g. chat vs. inline edits), what worked, what didn't._
+
+| # | Task | Prompt / how Code0 helped | What I verified independently | Outcome |
+|---|---|---|---|---|
+| 1 | _e.g. Mongoose schema_ | _…_ | _e.g. ran invalid payloads in Postman; checked validators_ | _…_ |
+| 2 | _e.g. Search endpoint_ | _…_ | _…_ | _…_ |
+| 3 | _e.g. Debugging a bug_ | _…_ | _…_ | _…_ |
+| 4 | _e.g. Writing tests_ | _…_ | _…_ | _…_ |
