@@ -80,7 +80,7 @@ Covers: create + defaults, validation errors, enum validation, field whitelistin
 
 | # | Task | Prompt / how Code0 helped | What I verified independently | Outcome |
 |---|---|---|---|---|
-| 1 | _e.g. Mongoose schema_ | _…_ | _e.g. ran invalid payloads in Postman; checked validators_ | _…_ |
+| 1 | Understand create-incident flow | Traced the request from the React form through the API, controller and Mongoose model to MongoDB | Read the referenced files, checked DevTools (POST returned 201, no `status` in payload, response had `status: "open"`), confirmed the document in Atlas | Explanation was accurate |
 | 2 | _e.g. Search endpoint_ | _…_ | _…_ | _…_ |
 | 3 | _e.g. Debugging a bug_ | _…_ | _…_ | _…_ |
 | 4 | _e.g. Writing tests_ | _…_ | _…_ | _…_ |
