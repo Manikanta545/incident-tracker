@@ -93,4 +93,4 @@ Project Developed By:
 
 Name       : P. Manikanta
 
-Project    : Incident Tracker – Incident Management System
+Project    : Incident Tracker (MERN)
