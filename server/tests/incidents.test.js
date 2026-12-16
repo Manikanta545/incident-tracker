@@ -33,6 +33,11 @@ describe('POST /api/incidents', () => {
     expect(res.body.details.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('rejects titles longer than 120 characters', async () => {
+    const res = await request(app).post('/api/incidents').send({ ...valid, title: 'a'.repeat(121) });
+    expect(res.status).toBe(400);
+  });
+
   it('rejects invalid severity', async () => {
     const res = await request(app).post('/api/incidents').send({ ...valid, severity: 'urgent' });
     expect(res.status).toBe(400);
@@ -88,6 +93,11 @@ describe('DELETE /api/incidents/:id', () => {
 });
 
 describe('GET /api/incidents/stats', () => {
+  it('returns empty counts when there are no incidents', async () => {
+    const res = await request(app).get('/api/incidents/stats');
+    expect(res.body).toEqual({ byStatus: {}, bySeverity: {} });
+  });
+
   it('returns grouped counts', async () => {
     await Incident.create([valid, { ...valid, status: 'resolved' }]);
     const res = await request(app).get('/api/incidents/stats');
