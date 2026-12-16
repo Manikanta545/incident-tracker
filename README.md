@@ -68,7 +68,10 @@ Covers: create + defaults, validation errors, enum validation, field whitelistin
 - Frontend validation mirrors, but is not generated from, the server schema
 
 ## Screenshots
-_Add screenshots here: dashboard, create form with validation errors, filtered list._
+![Dashboard](screenshots/dashboard.png)
+![Validation error](screenshots/validation.png)
+![Filtered list](screenshots/filtered.png)
+![Tests passing](screenshots/tests.png)
 
 ## AI development experience — Code0
 > ⚠️ Fill this section with what you **actually** did. Replace every placeholder; keep only entries that are true.
