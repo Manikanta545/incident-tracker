@@ -27,6 +27,24 @@ describe('POST /api/incidents', () => {
     expect(await Incident.countDocuments()).toBe(1);
   });
 
+  it('defaults optional fields when omitted', async () => {
+    const res = await request(app).post('/api/incidents').send({
+      title: valid.title,
+      service: valid.service,
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.severity).toBe('medium');
+    expect(res.body.description).toBe('');
+    expect(res.body.resolvedAt).toBeNull();
+  });
+
+  it('rejects an empty body without creating an incident', async () => {
+    const res = await request(app).post('/api/incidents').send({});
+    expect(res.status).toBe(400);
+    expect(res.body.details.length).toBeGreaterThanOrEqual(2);
+    expect(await Incident.countDocuments()).toBe(0);
+  });
+
   it('rejects missing required fields with 400 and details', async () => {
     const res = await request(app).post('/api/incidents').send({ title: 'ab' });
     expect(res.status).toBe(400);
@@ -46,6 +64,22 @@ describe('POST /api/incidents', () => {
   it('ignores non-whitelisted fields', async () => {
     const res = await request(app).post('/api/incidents').send({ ...valid, resolvedAt: '2020-01-01' });
     expect(res.body.resolvedAt).toBeNull();
+  });
+});
+
+describe('GET /api/incidents/:id', () => {
+  it('returns an existing incident', async () => {
+    const incident = await Incident.create(valid);
+    const res = await request(app).get(`/api/incidents/${incident._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body._id).toBe(String(incident._id));
+    expect(res.body.title).toBe(valid.title);
+  });
+
+  it('returns 404 for a valid but unknown id', async () => {
+    const missing = new mongoose.Types.ObjectId();
+    const res = await request(app).get(`/api/incidents/${missing}`);
+    expect(res.status).toBe(404);
   });
 });
 
@@ -77,6 +111,24 @@ describe('PUT /api/incidents/:id', () => {
     expect(reopened.body.resolvedAt).toBeNull();
   });
 
+  it('rejects an invalid status and leaves the incident unchanged', async () => {
+    const incident = await Incident.create(valid);
+    const res = await request(app).put(`/api/incidents/${incident._id}`).send({ status: 'closed' });
+    expect(res.status).toBe(400);
+    const stored = await Incident.findById(incident._id);
+    expect(stored.status).toBe('open');
+    expect(stored.resolvedAt).toBeNull();
+  });
+
+  it('ignores client-supplied resolvedAt updates', async () => {
+    const incident = await Incident.create(valid);
+    const res = await request(app)
+      .put(`/api/incidents/${incident._id}`)
+      .send({ resolvedAt: '2020-01-01T00:00:00.000Z' });
+    expect(res.status).toBe(200);
+    expect(res.body.resolvedAt).toBeNull();
+  });
+
   it('returns 404 for unknown id and 400 for malformed id', async () => {
     const missing = new mongoose.Types.ObjectId();
     expect((await request(app).put(`/api/incidents/${missing}`).send({ status: 'open' })).status).toBe(404);
@@ -89,6 +141,11 @@ describe('DELETE /api/incidents/:id', () => {
     const { _id } = await Incident.create(valid);
     expect((await request(app).delete(`/api/incidents/${_id}`)).status).toBe(204);
     expect(await Incident.countDocuments()).toBe(0);
+  });
+
+  it('returns 404 for a valid but unknown id', async () => {
+    const missing = new mongoose.Types.ObjectId();
+    expect((await request(app).delete(`/api/incidents/${missing}`)).status).toBe(404);
   });
 });
 
