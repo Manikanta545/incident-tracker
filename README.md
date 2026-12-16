@@ -49,7 +49,7 @@ npm install
 ## Run
 ```bash
 # terminal 1
-cd server && npm run dev      # http://localhost:5000
+cd server && npm run dev      # http://localhost:5001
 # terminal 2
 cd client && npm run dev      # http://localhost:5173
 ```
