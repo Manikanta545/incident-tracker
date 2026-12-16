@@ -82,5 +82,5 @@ Covers: create + defaults, validation errors, enum validation, field whitelistin
 |---|---|---|---|---|
 | 1 | Understand create-incident flow | Traced the request from the React form through the API, controller and Mongoose model to MongoDB | Read the referenced files, checked DevTools (POST returned 201, no `status` in payload, response had `status: "open"`), confirmed the document in Atlas | Explanation was accurate |
 | 2 | Edge-case tests | Added two tests: title over 120 characters returns 400, and stats returns empty objects with no incidents. It matched the existing test style and ran the suite. | Reviewed the diff (only the test file changed, 10 lines added), ran `npm test` myself (13 passing), and temporarily raised the title `maxlength` to 500 to confirm the new test fails, then restored it | Tests went from 11 to 13 |
-| 3 | _e.g. Debugging a bug_ | _…_ | _…_ | _…_ |
+| 3 | Debug route order | Diagnosed why the stats endpoint returned 400: Express matches routes in declaration order, so /:id captured /stats | Temporarily moved /stats below /:id, reproduced both failing stats tests, confirmed the Invalid incident id error, restored the route order and verified all 13 tests passed. | Bug reproduced, understood and fixed |
 | 4 | _e.g. Writing tests_ | _…_ | _…_ | _…_ |
