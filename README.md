@@ -84,3 +84,13 @@ Covers: create + defaults, validation errors, enum validation, field whitelistin
 | 2 | Edge-case tests | Added two tests: title over 120 characters returns 400, and stats returns empty objects with no incidents. It matched the existing test style and ran the suite. | Reviewed the diff (only the test file changed, 10 lines added), ran `npm test` myself (13 passing), and temporarily raised the title `maxlength` to 500 to confirm the new test fails, then restored it | Tests went from 11 to 13 |
 | 3 | Debug route order | Diagnosed why the stats endpoint returned 400: Express matches routes in declaration order, so /:id captured /stats | Temporarily moved /stats below /:id, reproduced both failing stats tests, confirmed the Invalid incident id error, restored the route order and verified all 13 tests passed. | Bug reproduced, understood and fixed |
 | 4 | Add and review tests | Identified missing edge cases in the incidents API and added seven tests covering defaults, empty POST bodies, GET by ID, invalid update status, protected resolvedAt updates and missing DELETE records. | Reviewed all seven tests, checked that existing tests were preserved and only the test file changed. Ran the test suite and confirmed 20 passing. | Test coverage increased from 13 to 20 |
+
+
+AUTHOR
+===========================================================
+
+Project Developed By:
+
+Name       : P. Manikanta
+
+Project    : Incident Tracker – Incident Management System
